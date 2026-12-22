@@ -1,3 +1,7 @@
+/* 
+Contibuted by: Rayme Ryan Anak Roxy (106122)
+*/
+
 <?php
 session_start();
 require_once 'db_connect.php';

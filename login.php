@@ -1,5 +1,5 @@
 <?php
-// Author: Leong Wei Jie (104744)
+// Created by Leong Wei Jie (104744)
 // Fixed with the help of Gemini
 
 // Enable secure session settings

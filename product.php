@@ -1,4 +1,9 @@
 <?php
+/*
+Created by DARRYIELL KARLLEN (103793) 
+Fixed with the help of Gemini
+*/
+
 session_start();
 require_once 'db_connect.php';
 

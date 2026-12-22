@@ -1,4 +1,10 @@
 <?php
+
+/*
+Created by MUHAMMAD MARWAN HAKIM BIN ABDUL MALIK (105252)
+Edited by DARRYIELL KARLLEN (103793)
+*/
+
 require_once 'db_connect.php';
 require_once 'admin_auth.php';
 require_admin($pdo);

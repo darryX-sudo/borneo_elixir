@@ -1,10 +1,12 @@
-// Contributed By: Teoh Yi Jie (106545)
-
 <?php
+// Contributed By: Teoh Yi Jie (106545)
+// Load the shared database connection and administrator authentication functions.
 require_once 'db_connect.php';
 require_once 'admin_auth.php';
 
+// Identify requests that ask this file for dashboard data
 $isDashboardApi = isset($_GET['action']) && $_GET['action'] === 'dashboard';
+// Protect the dashboard and only an authorised administrator may continue.
 require_admin($pdo, $isDashboardApi);
 
 try {
@@ -27,21 +29,24 @@ try {
     die("Database connection failed. Please try again later.");
 }
 
-// Handle dashboard AJAX requests before displaying HTML.
+// Handle dashboard AJAX requests before displaying HTML page.
 if (isset($_GET['action']) && $_GET['action'] === 'dashboard') {
 
     header('Content-Type: application/json; charset=utf-8');
 
     try {
+        // Read the filters sent by JavaScript. Empty dates mean no date restriction and 'all' means every category.
         $startDate = $_GET['start_date'] ?? '';
         $endDate = $_GET['end_date'] ?? '';
         $categoryId = $_GET['category_id'] ?? 'all';
 
         // Validate date inputs.
+        // The required input format is YYYY-MM-DD.
         foreach (['start_date' => $startDate, 'end_date' => $endDate] as $field => $date) {
             if ($date !== '') {
+                // Parse the input using the expected date format.
                 $parsedDate = DateTime::createFromFormat('!Y-m-d', $date);
-
+                // Reject dates that cannot be parsed or do not round-trip to the original date.
                 if (!$parsedDate || $parsedDate->format('Y-m-d') !== $date) {
                     http_response_code(400);
                     echo json_encode([
@@ -53,6 +58,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'dashboard') {
             }
         }
 
+        // Make sure the start date is not later than the end date.
         if ($startDate !== '' && $endDate !== '' && $startDate > $endDate) {
             http_response_code(400);
             echo json_encode([
@@ -62,6 +68,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'dashboard') {
             exit;
         }
 
+        // A specific category must be a positive integer
+        // 'all' is the special option.
         if ($categoryId !== 'all' &&
             (!ctype_digit((string)$categoryId) || (int)$categoryId < 1)) {
             http_response_code(400);
@@ -77,6 +85,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'dashboard') {
             $conditions = [];
             $params = [];
 
+            // If a start date was provided, keep orders with a paid_at date on/after it.
             if ($startDate !== '') {
                 $conditions[] = "
                     EXISTS (
@@ -90,6 +99,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'dashboard') {
                 $params[':start_date'] = $startDate;
             }
 
+            // If an end date was provided, keep orders with a paid_at date on/before it.
             if ($endDate !== '') {
                 $conditions[] = "
                     EXISTS (
@@ -103,6 +113,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'dashboard') {
                 $params[':end_date'] = $endDate;
             }
 
+            // If one category is selected, keep orders containing a product from that category.
             if ($categoryId !== 'all') {
                 $conditions[] = "
                     EXISTS (
@@ -117,6 +128,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'dashboard') {
                 $params[':category_id'] = (int)$categoryId;
             }
 
+            // Join all active conditions with AND
+            // Use an empty string when no filters are selected.
             $where = count($conditions) > 0
                 ? ' AND ' . implode(' AND ', $conditions)
                 : '';
@@ -133,6 +146,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'dashboard') {
         $categories = $categoryStmt->fetchAll();
 
         // 2. Total sales from successful payments.
+        // SUM adds payment amounts
+        // COALESCE returns 0 when there are no matching payments.
         [$where, $params] = $buildOrderFilters();
 
         $salesStmt = $pdo->prepare("
@@ -378,6 +393,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'dashboard') {
         </section>
 
         <!-- Summary Statistics -->
+        <!-- KPI cards: JavaScript fills these elements with values from the JSON summary object. -->
         <section class="dashboard-stats" id="dashboardStats">
 
             <article class="stat-card">
@@ -428,6 +444,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'dashboard') {
         </section>
 
         <!-- Low Stock Products -->
+        <!-- JavaScript inserts the names and stock quantities of products that need restocking. -->
         <section class="dashboard-section">
             <h2>Low Stock Products</h2>
 
@@ -437,6 +454,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'dashboard') {
         </section>
 
         <!-- API feedback -->
+        <!-- Displays loading, success or error feedback for the dashboard data request. -->
         <p id="dashboardStatus"
            class="status-message"
            aria-live="polite">

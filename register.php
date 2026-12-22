@@ -1,3 +1,7 @@
+<!--
+Contributed By: Muhammad Marwan Hakim bin Abdul Malik (105252)
+-->
+
 <?php
 session_start([
     'cookie_httponly' => true,

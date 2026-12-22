@@ -1,3 +1,5 @@
+// Contributed By: Teoh Yi Jie (106545)
+
 <?php
 require_once 'db_connect.php';
 require_once 'admin_auth.php';

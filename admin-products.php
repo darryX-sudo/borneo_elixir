@@ -1,4 +1,6 @@
-
+<!--
+Contributed By: Rayme Ryan Anak Roxy (106122)
+--!>
 <?php
 require_once 'db_connect.php';
 require_once 'admin_auth.php';

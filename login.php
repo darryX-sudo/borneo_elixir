@@ -1,4 +1,7 @@
 <?php
+// Author: Leong Wei Jie (104744)
+// Fixed with the help of Gemini
+
 // Enable secure session settings
 session_start([
     'cookie_httponly' => true,

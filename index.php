@@ -1,6 +1,6 @@
-/* 
-Contibuted by: Rayme Ryan Anak Roxy (106122)
-*/
+<!--
+Contributed By: Rayme Ryan Anak Roxy (106122)
+-->
 
 <?php
 session_start();

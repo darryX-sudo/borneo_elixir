@@ -1,4 +1,7 @@
 <?php
+// Created by Leong Wei Jie (104744)
+// Fixed with the help of Gemini
+
 // Start an existing session in order to access and destroy it
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
